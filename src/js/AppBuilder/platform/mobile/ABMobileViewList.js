@@ -91,7 +91,8 @@ export default class ABMobileViewList extends ABMobileViewListCore {
 
    itemSelected(item) {
       // prevent random clicks when processing a swipeout
-      if (this.isSwipeout[item.uuid]) return;
+      // (.isSwipeout is set in init(), which can run after the rows show)
+      if (this.isSwipeout?.[item.uuid]) return;
 
       // Make sure our DC registers which item was just selected.
       const dc = this.datacollection;
