@@ -192,7 +192,7 @@ export default (AB) => {
             {/* Left panel with cover effect */}
             <div class="panel panel-left panel-cover dark panel-init">
                <div class="view">
-                  <div class="page bg-color-primary">
+                  <div class="page ab-sidebar">
                      <div class="navbar">
                         <div class="navbar-bg"></div>
                         <div class="navbar-inner">
@@ -202,16 +202,13 @@ export default (AB) => {
                         </div>
                      </div>
                      <div class="page-content">
-                        <div class="block text-align-center no-margin-bottom">
-                           {/* block content */}
+                        <div class="block text-align-center ab-sidebar-logo">
                            <img
-                              src="assets/mobile/images/digiServe_logo.png"
-                              width="70%"
-                              class="sidebar_logo"
+                              src="/assets/mobile/images/digiServe_logo.png"
+                              alt=""
                            />
-                           <p></p>
                         </div>
-                        <div class="list list-outline list-strong list-dividers list-translucent">
+                        <div class="list list-dividers ab-sidebar-menu">
                            <ul>
                               {pagesMenu.map((p) => {
                                  return (
@@ -221,8 +218,11 @@ export default (AB) => {
                                           class="item-link item-content panel-close"
                                        >
                                           <div class="item-media">
+                                             {/* Page .icon holds FontAwesome names, which
+                                                 Material Icons can't draw, so use one
+                                                 generic page icon. */}
                                              <i class="material-icons">
-                                                {p.label}
+                                                description
                                              </i>
                                           </div>
                                           <div class="item-inner">
@@ -242,9 +242,7 @@ export default (AB) => {
                                     onClick={() => logout()}
                                  >
                                     <div class="item-media">
-                                       <i class="material-icons">
-                                          {L("logout")}
-                                       </i>
+                                       <i class="material-icons">logout</i>
                                     </div>
                                     <div class="item-inner">
                                        <div class="item-title">
@@ -255,18 +253,8 @@ export default (AB) => {
                               </li>
                            </ul>
                         </div>
-                        <div
-                           class="block text-align-center"
-                           style="position: absolute; width: 100%; margin-bottom: 15px; bottom: 0px;"
-                        >
-                           <p>
-                              <img
-                                 src="assets/mobile/images/digiServe_logo.png"
-                                 width="30%"
-                              />
-                              <br />
-                              <span class="version">v{versionNumber}</span>
-                           </p>
+                        <div class="block text-align-center ab-sidebar-footer">
+                           <span class="version">v{versionNumber}</span>
                         </div>
                      </div>
                   </div>
@@ -286,7 +274,7 @@ export default (AB) => {
                      <div class="page-content login-screen-content bg-color-primary">
                         <div class="block text-align-center no-margin-bottom">
                            <img
-                              src="assets/mobile/images/digiServe_logo.png"
+                              src="/assets/mobile/images/digiServe_logo.png"
                               width="60%"
                               class="sidebar_logo"
                            />

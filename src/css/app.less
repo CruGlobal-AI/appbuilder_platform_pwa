@@ -78,3 +78,40 @@ select:-webkit-autofill:focus {
 {
   padding-left: 8px; font-size:25px
 }
+/* Left sidebar panel */
+.ab-sidebar {
+	--f7-page-bg-color: #14232e;
+	--f7-navbar-bg-color: #14232e;
+	--f7-list-bg-color: transparent;
+	--f7-list-item-border-color: rgba(255, 255, 255, 0.08);
+	--f7-list-chevron-icon-color: rgba(255, 255, 255, 0.3);
+	--f7-list-item-media-margin: 16px;
+}
+.ab-sidebar .navbar .title {
+	font-weight: 600;
+}
+.ab-sidebar-logo {
+	margin: 16px 0 8px;
+}
+.ab-sidebar-logo img {
+	max-width: 45%;
+	max-height: 64px;
+	object-fit: contain;
+}
+.ab-sidebar-menu {
+	margin-top: 8px;
+}
+.ab-sidebar-menu .item-media .material-icons {
+	font-size: 22px;
+	opacity: 0.7;
+}
+.ab-sidebar-menu .item-link.active-state .item-media .material-icons {
+	opacity: 1;
+}
+.ab-sidebar-footer {
+	position: absolute;
+	bottom: 0;
+	width: 100%;
+	margin: 0 0 calc(12px + var(--f7-safe-area-bottom, 0px));
+	opacity: 0.5;
+}

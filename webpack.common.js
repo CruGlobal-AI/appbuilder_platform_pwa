@@ -58,6 +58,13 @@ module.exports = {
       new CopyWebpackPlugin({
          patterns: [
             {
+               // images, icons and manifest.json referenced at /assets/mobile/...
+               from: "**/*",
+               context: path.join(APP, "public"),
+               globOptions: { ignore: ["**/fonts/**"] },
+               noErrorOnMissing: true,
+            },
+            {
                from: "*.{woff,woff2}",
                context: path.join(APP, "node_modules", "material-icons", "iconfont"),
                to: "fonts",
