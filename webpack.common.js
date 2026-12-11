@@ -6,6 +6,20 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 
 module.exports = {
    context: APP,
+   // Keep build results on disk so the next build is faster. CI caches this
+   // folder. It lives outside node_modules because `npm ci` deletes that.
+   // Any change to these config files clears it.
+   cache: {
+      type: "filesystem",
+      cacheDirectory: path.resolve(__dirname, ".webpack-cache"),
+      buildDependencies: {
+         config: [
+            path.join(APP, "webpack.common.js"),
+            path.join(APP, "webpack.dev.js"),
+            path.join(APP, "webpack.prod.js"),
+         ],
+      },
+   },
    entry: {
       app: path.join(APP, "src", "js", "app.js"),
    },

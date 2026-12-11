@@ -44,3 +44,6 @@ src/js/AppBuilder/platform/workspaceViews/
 
 src/js/assets
 src/fonts/
+
+# webpack filesystem cache
+.webpack-cache/
