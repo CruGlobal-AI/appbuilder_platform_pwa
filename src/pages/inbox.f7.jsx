@@ -4,17 +4,19 @@ import { FormioToF7 } from "./componants/FormioToF7.js";
 export default (AB) => {
    const L = AB.Label();
    // let lang = AB.Account.language();
-   let inboxMeta = {}; // to store inboxMeta
-   let inboxItems = {}; // to store inbox items
-   let isLoading = true; // flag to track loading state
 
+   /**
+    * loadInbox()
+    * Fetch the current user's pending inbox items and group them by
+    * application and process.
+    * @return {Promise<{inboxMeta: array, inboxItems: object}>}
+    */
    async function loadInbox() {
+      const inboxItems = {};
       try {
          const inboxData = await AB.Network.get({ url: "/config/inbox" });
-         inboxMeta = inboxData.inboxMeta || [];
+         const inboxMeta = inboxData.inboxMeta || [];
          const inbox = inboxData.inbox || [];
-
-         inboxItems = {};
 
          inboxMeta.forEach((meta) => {
             inboxItems[meta.id] = {};
@@ -25,18 +27,23 @@ export default (AB) => {
                );
             });
          });
-         // this._inboxData = inboxData;
+         return { inboxMeta, inboxItems };
       } catch (err) {
          console.error("Failed to load inbox:", err);
-         inboxMeta = {};
-         inboxItems = {};
-      } finally {
-         isLoading = false;
-         // $jsx.instance.$update();
+         return { inboxMeta: [], inboxItems: {} };
       }
    }
 
-   async function openFormioPopup(itemsInProcess, startIndex, $f7) {
+   /**
+    * openFormioPopup()
+    * Show the forms for one process in a popup, one slide per item.
+    * @param {array} itemsInProcess the inbox items to page through
+    * @param {int} startIndex the slide to show first
+    * @param {Framework7} $f7
+    * @param {fn} onRespond fn(item, response, button) called when an
+    *        Approve / Deny (event) button is tapped
+    */
+   async function openFormioPopup(itemsInProcess, startIndex, $f7, onRespond) {
       const popup = document.getElementById("formio-popup");
       $f7.popup.open(popup);
 
@@ -98,6 +105,13 @@ export default (AB) => {
                   const form = new FormioToF7(schema, data);
                   const formEl = form.render();
                   target.appendChild(formEl);
+
+                  formEl
+                     .querySelectorAll("button[data-event]")
+                     .forEach((button) => {
+                        button.onclick = () =>
+                           onRespond(newItem, button.dataset.event, button);
+                     });
                } catch (e) {
                   target.innerHTML = `<div class="text-color-red text-align-center">Error loading form</div>`;
                }
@@ -131,10 +145,64 @@ export default (AB) => {
       updateNavButtons(swiper);
    }
 
-   // Call once when component loads
-   loadInbox();
+   return (props, { $f7, $update }) => {
+      let inboxMeta = [];
+      let inboxItems = {};
+      let isLoading = true;
 
-   return (props, { $f7 }) => {
+      // Load fresh data each time the inbox opens, then re-render: the
+      // template reads these values, so it must update once they arrive.
+      loadInbox().then((result) => {
+         inboxMeta = result.inboxMeta;
+         inboxItems = result.inboxItems;
+         isLoading = false;
+         $update();
+      });
+
+      /**
+       * respond()
+       * Send the user's answer (the button's event, like "approve") back to
+       * the process, then drop the item from the inbox.
+       */
+      async function respond(item, response, button) {
+         const buttons = button
+            .closest(".formio-slide-container")
+            .querySelectorAll("button[data-event]");
+         buttons.forEach((b) => (b.disabled = true));
+
+         try {
+            await AB.Network.put({
+               url: `/process/inbox/${item.uuid}`,
+               data: { response },
+            });
+         } catch (err) {
+            console.error("Failed to respond to inbox item:", err);
+            buttons.forEach((b) => (b.disabled = false));
+            $f7.toast
+               .create({
+                  text: L("Could not send your response. Please try again."),
+                  closeTimeout: 3000,
+               })
+               .open();
+            return;
+         }
+
+         Object.values(inboxItems).forEach((byProcess) => {
+            Object.keys(byProcess).forEach((processID) => {
+               byProcess[processID] = byProcess[processID].filter(
+                  (i) => i.uuid !== item.uuid
+               );
+            });
+         });
+         // hide apps that have nothing left to answer
+         inboxMeta = inboxMeta.filter((meta) =>
+            Object.values(inboxItems[meta.id] || {}).some((l) => l.length)
+         );
+
+         $f7.popup.close("#formio-popup");
+         $update();
+      }
+
       // const inboxId = $f7route?.params?.id;
       // console.log("Route param ID:", inboxId);
       return () => (
@@ -207,7 +275,8 @@ export default (AB) => {
                                                                openFormioPopup(
                                                                   itemsInProcess,
                                                                   0,
-                                                                  $f7
+                                                                  $f7,
+                                                                  respond
                                                                )
                                                             }
                                                          >

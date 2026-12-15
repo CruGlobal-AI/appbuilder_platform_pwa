@@ -151,15 +151,24 @@ export class FormioToF7 {
   </div>
 </li>`;
 
-         case "button":
+         case "button": {
+            // An "event" button (Approve / Deny on a process form) carries
+            // the event name the process expects as the inbox response.
+            const event =
+               comp.action === "event" && comp.event
+                  ? `data-event="${comp.event}"`
+                  : "";
             return `
 <li class="item-content" ${conditional}>
   <div class="block">
     <button type="${
-       comp.action || "button"
-    }" class="button button-fill" ${disabled}>${label || "Submit"}</button>
+       comp.action === "submit" ? "submit" : "button"
+    }" class="button button-fill" ${event} ${disabled}>${
+               label || "Submit"
+            }</button>
   </div>
 </li>`;
+         }
 
          default:
             return "";
